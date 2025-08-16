@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>NGSB Mobile Dashboard</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    
+    <!-- iOS specific meta tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="NGSB Dashboard">
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiByeD0iNDAiIGZpbGw9IiMxZTI5M2IiLz4KPHN2ZyB4PSI0OCIgeT0iNDgiIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CjxwYXRoIGQ9Im0zIDMgMyAzIDMtMyIvPgo8cGF0aCBkPSJtMjEgMjEtMyAzLTMtMyIvPgo8cGF0aCBkPSJNOSAyMUg1YTIgMiAwIDAgMS0yLTJWNWEyIDIgMCAwIDEgMi0yaDRtMCAxNnY0YTIgMiAwIDAgMCAyIDJoOGEyIDIgMCAwIDAgMi0ydi00Ii8+CjxwYXRoIGQ9Ik0xNiA5aDRhMiAyIDAgMCAxIDIgMnY0bTAtOVY1YTIgMiAwIDAgMC0yLTJoLTQiLz4KPC9zdmc+Cjwvc3ZnPgo=">
+    
+    <!-- Microsoft specific meta tags -->
+    <meta name="msapplication-TileColor" content="#1e293b">
+    <meta name="theme-color" content="#1e293b">
+    
+    <!-- External Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: white;
+            min-height: 100vh;
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-width: 36px;
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+
+        .filter-badge {
+            background: #dc2626;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .main-content {
+            padding: 16px;
+            max-width: 100%;
+        }
+
+        .refresh-info {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .data-source {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-badge {
+            background: #f59e0b;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .kpi-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .kpi-card:active {
+            transform: scale(0.95);
+            background: rgba(255,255,255,0.15);
+        }
+
+        .kpi-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #fbbf24;
+        }
+
+        .kpi-label {
+            font-size: 12px;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        .chart-section {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .chart-toggle {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-height: 36px;
+        }
+
+        .chart-toggle:hover {
+            background: #2563eb;
+            transform: scale(1.05);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .components-section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .components-carousel {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .components-carousel::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .components-carousel::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+        }
+
+        .components-carousel::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+        }
+
+        .component-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 16px;
+            min-width: 200px;
+            border: 1px solid rgba(255,255,255,0.2);
+            scroll-snap-align: start;
+            transition: all 0.3s ease;
+        }
+
+        .component-card:active {
+            transform: scale(0.95);
+            background: rgba(255,255,255,0.15);
+        }
+
+        .component-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .component-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .severity-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+
+        .severity-critical { background: #dc2626; }
+        .severity-warning { background: #f59e0b; }
+        .severity-normal { background: #10b981; }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        .component-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            font-size: 16px;
+            color: #fbbf24;
+        }
+
+        .stat-label {
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+
+        .issues-section {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .issue-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .issue-card:active {
+            transform: scale(0.98);
+            background: rgba(255,255,255,0.1);
+        }
+
+        .issue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .issue-key {
+            color: #3b82f6;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .priority-badge {
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .priority-critical {
+            background: #dc2626;
+            color: white;
+        }
+
+        .priority-high {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .issue-summary {
+            font-size: 14px;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .issue-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .assignee {
+            font-weight: 500;
+        }
+
+        .timestamp {
+            color: #94a3b8;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 0;
+            display: flex;
+            justify-content: space-around;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 12px;
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            transition: all 0.2s;
+            border-radius: 8px;
+            min-width: 60px;
+        }
+
+        .nav-item.active {
+            color: #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .nav-item:active {
+            transform: scale(0.95);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .pull-refresh {
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 375px) {
+            .kpi-card {
+                padding: 12px;
+                min-height: 90px;
+            }
+            
+            .kpi-value {
+                font-size: 20px;
+            }
+            
+            .component-card {
+                min-width: 180px;
+            }
+        }
+
+        /* Loading states */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid transparent;
+            border-top: 2px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div>
+            <h1>📊 NGSB Dashboard</h1>
+            <span class="filter-badge">Production Issues Filter Active</span>
+        </div>
+        <div class="header-controls">
+            <button class="header-btn" id="notificationBtn" title="Notifications">🔔</button>
+            <button class="header-btn" id="settingsBtn" title="Settings">⚙️</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Pull to Refresh -->
+        <div class="pull-refresh">
+            Pull to refresh
+        </div>
+
+        <!-- Data Source Info -->
+        <div class="refresh-info">
+            <div class="data-source">
+                <span class="status-badge">Sample Data</span>
+                <span>Demo Mode</span>
+            </div>
+            <div id="lastUpdated">Last updated: <span id="timestamp">--:--:--</span></div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon">🎯</div>
+                <div class="kpi-value">156</div>
+                <div class="kpi-label">Filtered Issues</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon">🚨</div>
+                <div class="kpi-value">64</div>
+                <div class="kpi-label">Critical</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon">⚡</div>
+                <div class="kpi-value">92</div>
+                <div class="kpi-label">High Priority</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon">👥</div>
+                <div class="kpi-value">7</div>
+                <div class="kpi-label">Assignees</div>
+            </div>
+        </div>
+
+        <!-- Chart Section -->
+        <div class="chart-section">
+            <div class="chart-header">
+                <h3 class="chart-title">Priority Distribution</h3>
+                <button class="chart-toggle" id="chartToggle">📊 Switch View</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="priorityChart" width="300" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Components Section -->
+        <div class="components-section">
+            <h3 class="section-title">🧩 Affected Components</h3>
+            <div class="components-carousel">
+                <div class="component-card">
+                    <div class="component-header">
+                        <div class="component-name">Client Management</div>
+                        <div class="severity-dot severity-critical"></div>
+                    </div>
+                    <div class="component-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">42</div>
+                            <div class="stat-label">Total</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">18</div>
+                            <div class="stat-label">Critical</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">24</div>
+                            <div class="stat-label">High</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="component-card">
+                    <div class="component-header">
+                        <div class="component-name">Core Engagement</div>
+                        <div class="severity-dot severity-critical"></div>
+                    </div>
+                    <div class="component-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">38</div>
+                            <div class="stat-label">Total</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">15</div>
+                            <div class="stat-label">Critical</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">23</div>
+                            <div class="stat-label">High</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="component-card">
+                    <div class="component-header">
+                        <div class="component-name">August Demo</div>
+                        <div class="severity-dot severity-warning"></div>
+                    </div>
+                    <div class="component-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">31</div>
+                            <div class="stat-label">Total</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">12</div>
+                            <div class="stat-label">Critical</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">19</div>
+                            <div class="stat-label">High</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Issues Section -->
+        <div class="issues-section">
+            <h3 class="section-title">🎯 Recent Production Issues</h3>
+            
+            <div class="issue-card">
+                <div class="issue-header">
+                    <a href="#" class="issue-key">NGSB-5851</a>
+                    <span class="priority-badge priority-high">High</span>
+                </div>
+                <div class="issue-summary">High priority authentication issue in search functionality module</div>
+                <div class="issue-meta">
+                    <span class="assignee">B. Lakshminarayanan EX1</span>
+                    <span class="timestamp">2h ago</span>
+                </div>
+            </div>
+
+            <div class="issue-card">
+                <div class="issue-header">
+                    <a href="#" class="issue-key">NGSB-5850</a>
+                    <span class="priority-badge priority-critical">Critical</span>
+                </div>
+                <div class="issue-summary">Critical data integrity issue in reporting system</div>
+                <div class="issue-meta">
+                    <span class="assignee">Kumar, Ajith EX1</span>
+                    <span class="timestamp">4h ago</span>
+                </div>
+            </div>
+
+            <div class="issue-card">
+                <div class="issue-header">
+                    <a href="#" class="issue-key">NGSB-5849</a>
+                    <span class="priority-badge priority-high">High</span>
+                </div>
+                <div class="issue-summary">Critical memory leak in data processing application</div>
+                <div class="issue-meta">
+                    <span class="assignee">Gowri Sai, K EX1</span>
+                    <span class="timestamp">6h ago</span>
+                </div>
+            </div>
+
+            <div class="issue-card">
+                <div class="issue-header">
+                    <a href="#" class="issue-key">NGSB-5848</a>
+                    <span class="priority-badge priority-high">High</span>
+                </div>
+                <div class="issue-summary">Critical memory leak in API gateway application</div>
+                <div class="issue-meta">
+                    <span class="assignee">Saurav, Vishal EX1</span>
+                    <span class="timestamp">8h ago</span>
+                </div>
+            </div>
+
+            <div class="issue-card">
+                <div class="issue-header">
+                    <a href="#" class="issue-key">NGSB-5847</a>
+                    <span class="priority-badge priority-critical">Critical</span>
+                </div>
+                <div class="issue-summary">High priority authentication issue in API gateway module</div>
+                <div class="issue-meta">
+                    <span class="assignee">Gowri Sai, K EX1</span>
+                    <span class="timestamp">10h ago</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom padding for fixed nav -->
+        <div style="height: 80px;"></div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="#" class="nav-item active">
+            <div class="nav-icon">🏠</div>
+            <div class="nav-label">Home</div>
+        </a>
+        <a href="#" class="nav-item">
+            <div class="nav-icon">📊</div>
+            <div class="nav-label">Charts</div>
+        </a>
+        <a href="#" class="nav-item">
+            <div class="nav-icon">🧩</div>
+            <div class="nav-label">Components</div>
+        </a>
+        <a href="#" class="nav-item">
+            <div class="nav-icon">🎯</div>
+            <div class="nav-label">Filter</div>
+        </a>
+        <a href="#" class="nav-item">
+            <div class="nav-icon">👤</div>
+            <div class="nav-label">Profile</div>
+        </a>
+    </div>
+
+    <script>
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            initializeChart();
+            initializeGestures();
+            registerServiceWorker();
+            updateTimestamp();
+            setInterval(updateTimestamp, 30000); // Update every 30 seconds
+        });
+
+        function initializeApp() {
+            console.log('NGSB Mobile Dashboard initialized');
+            
+            // Add touch feedback to all interactive elements
+            const interactiveElements = document.querySelectorAll('.kpi-card, .component-card, .issue-card, .nav-item, .header-btn, .chart-toggle');
+            interactiveElements.forEach(element => {
+                element.addEventListener('touchstart', function() {
+                    if (navigator.vibrate) {
+                        navigator.vibrate(10); // Haptic feedback
+                    }
+                });
+            });
+
+            // Header button handlers
+            document.getElementById('notificationBtn').addEventListener('click', function() {
+                showNotification('Notifications', 'No new critical alerts');
+            });
+
+            document.getElementById('settingsBtn').addEventListener('click', function() {
+                showNotification('Settings', 'Dashboard settings coming soon');
+            });
+        }
+
+        function initializeChart() {
+            const ctx = document.getElementById('priorityChart').getContext('2d');
+            
+            window.priorityChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Critical', 'High Priority'],
+                    datasets: [{
+                        data: [64, 92],
+                        backgroundColor: ['#dc2626', '#f59e0b'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: 'white',
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false
+                    }
+                }
+            });
+
+            // Chart toggle functionality
+            let isBarChart = false;
+            document.getElementById('chartToggle').addEventListener('click', function() {
+                if (navigator.vibrate) navigator.vibrate(20);
+                
+                window.priorityChart.destroy();
+                
+                const ctx = document.getElementById('priorityChart').getContext('2d');
+                
+                if (isBarChart) {
+                    // Switch to doughnut
+                    window.priorityChart = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Critical', 'High Priority'],
+                            datasets: [{
+                                data: [64, 92],
+                                backgroundColor: ['#dc2626', '#f59e0b'],
+                                borderWidth: 0,
+                                hoverOffset: 4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: {
+                                        color: 'white',
+                                        padding: 20,
+                                        usePointStyle: true
+                                    }
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    // Switch to bar
+                    window.priorityChart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Critical', 'High Priority'],
+                            datasets: [{
+                                data: [64, 92],
+                                backgroundColor: ['#dc2626', '#f59e0b'],
+                                borderWidth: 0,
+                                borderRadius: 8
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        color: 'white'
+                                    },
+                                    grid: {
+                                        color: 'rgba(255,255,255,0.1)'
+                                    }
+                                },
+                                x: {
+                                    ticks: {
+                                        color: 'white'
+                                    },
+                                    grid: {
+                                        display: false
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+                
+                isBarChart = !isBarChart;
+                showNotification('Chart Updated', `Switched to ${isBarChart ? 'bar' : 'doughnut'} chart`);
+            });
+        }
+
+        function initializeGestures() {
+            // Pull to refresh
+            let startY = 0;
+            let currentY = 0;
+            let pullDistance = 0;
+            const pullThreshold = 100;
+
+            document.addEventListener('touchstart', function(e) {
+                startY = e.touches[0].clientY;
+            });
+
+            document.addEventListener('touchmove', function(e) {
+                currentY = e.touches[0].clientY;
+                pullDistance = currentY - startY;
+
+                if (pullDistance > 0 && window.scrollY === 0) {
+                    e.preventDefault();
+                    const pullRefresh = document.querySelector('.pull-refresh');
+                    if (pullDistance > pullThreshold) {
+                        pullRefresh.textContent = 'Release to refresh';
+                        pullRefresh.style.transform = 'scale(1.1)';
+                    } else {
+                        pullRefresh.textContent = 'Pull to refresh';
+                        pullRefresh.style.transform = 'scale(1)';
+                    }
+                }
+            });
+
+            document.addEventListener('touchend', function(e) {
+                if (pullDistance > pullThreshold && window.scrollY === 0) {
+                    refreshData();
+                }
+                
+                const pullRefresh = document.querySelector('.pull-refresh');
+                pullRefresh.textContent = 'Pull to refresh';
+                pullRefresh.style.transform = 'scale(1)';
+                pullDistance = 0;
+            });
+
+            // Component carousel swipe
+            const carousel = document.querySelector('.components-carousel');
+            if (carousel && window.Hammer) {
+                const hammer = new Hammer(carousel);
+                hammer.get('swipe').set({ direction: Hammer.DIRECTION_HORIZONTAL });
+                
+                hammer.on('swipeleft', function() {
+                    carousel.scrollLeft += 200;
+                });
+                
+                hammer.on('swiperight', function() {
+                    carousel.scrollLeft -= 200;
+                });
+            }
+        }
+
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('Service Worker registered successfully');
+                    })
+                    .catch(error => {
+                        console.log('Service Worker registration failed');
+                    });
+            }
+        }
+
+        function updateTimestamp() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('timestamp').textContent = timeString;
+        }
+
+        function refreshData() {
+            if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+            
+            const pullRefresh = document.querySelector('.pull-refresh');
+            pullRefresh.textContent = 'Refreshing...';
+            pullRefresh.classList.add('loading');
+            
+            // Simulate data refresh
+            setTimeout(() => {
+                pullRefresh.textContent = 'Pull to refresh';
+                pullRefresh.classList.remove('loading');
+                updateTimestamp();
+                showNotification('Data Refreshed', 'Dashboard updated with latest information');
+            }, 1500);
+        }
+
+        function showNotification(title, message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 80px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(0,0,0,0.9);
+                color: white;
+                padding: 12px 20px;
+                border-radius: 8px;
+                z-index: 1000;
+                font-size: 14px;
+                max-width: 300px;
+                text-align: center;
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255,255,255,0.2);
+            `;
+            notification.innerHTML = `<strong>${title}</strong><br>${message}`;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Navigation handling
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (navigator.vibrate) navigator.vibrate(10);
+                
+                // Update active state
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                this.classList.add('active');
+                
+                const label = this.querySelector('.nav-label').textContent;
+                showNotification('Navigation', `${label} section coming soon`);
+            });
+        });
+
+        // Issue link handling
+        document.querySelectorAll('.issue-key').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (navigator.vibrate) navigator.vibrate(20);
+                const issueKey = this.textContent;
+                showNotification('Issue Details', `${issueKey} details would open in Jira`);
+            });
+        });
+    </script>
+</body>
+</html>
+
